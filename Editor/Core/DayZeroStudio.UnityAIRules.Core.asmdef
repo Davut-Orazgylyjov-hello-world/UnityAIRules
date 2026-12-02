@@ -1,0 +1,16 @@
+{
+    "name": "DayZeroStudio.UnityAIRules.Core",
+    "rootNamespace": "DayZeroStudio.UnityAIRules.Core",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

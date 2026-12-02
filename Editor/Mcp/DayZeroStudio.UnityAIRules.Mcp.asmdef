@@ -1,0 +1,30 @@
+{
+    "name": "DayZeroStudio.UnityAIRules.Mcp",
+    "rootNamespace": "DayZeroStudio.UnityAIRules.Mcp",
+    "references": [
+        "DayZeroStudio.UnityAIRules.Core",
+        "DayZeroStudio.UnityAIRules.Editor",
+        "MCPForUnity.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_AI_RULES_MCP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.coplaydev.unity-mcp",
+            "expression": "",
+            "define": "UNITY_AI_RULES_MCP"
+        }
+    ],
+    "noEngineReferences": false
+}
