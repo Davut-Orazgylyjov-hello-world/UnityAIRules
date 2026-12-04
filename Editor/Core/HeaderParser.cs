@@ -15,7 +15,12 @@ namespace DayZeroStudio.UnityAIRules.Core
 
             public bool IsTopLevel
             {
-                get { return _round == 0 && _square == 0 && _curly == 0 && _angle == 0; }
+                get { return IsOutsideBrackets && _angle == 0; }
+            }
+
+            private bool IsOutsideBrackets
+            {
+                get { return _round == 0 && _square == 0 && _curly == 0; }
             }
 
             public void Feed(string text, int index)

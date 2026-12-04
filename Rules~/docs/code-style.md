@@ -288,6 +288,36 @@ if (collider is not BoxCollider box)
 
 Wrong: `if (!isReady)`, `if (!target)`, `if (!(collider is BoxCollider box))`. For a Unity object use `== null`, for a type check `is not`.
 
+F012. At most 3 checks in one condition. After two checks the third is easy to miss. Every part joined by `&&` or `||` is a check, parentheses included: `a && (b || c) && d` has 4. The limit holds for every condition: `if`, `while`, the ternary operator, `return`, a `bool` variable, a lambda. Arguments of a call and a lambda body are counted on their own; `is A or B` patterns are one check.
+
+Wrong:
+
+```csharp
+if (Gain <= 0.01f || _focused == false || _devices.IsGamepad == false || Gamepad.current == null)
+    return;
+```
+
+Right: name the groups, at most 3 checks in each.
+
+```csharp
+bool isSilent = Gain <= 0.01f || _focused == false;
+bool hasNoGamepad = _devices.IsGamepad == false || Gamepad.current == null;
+
+if (isSilent || hasNoGamepad)
+    return;
+```
+
+A variable is evaluated at once. When a later check may run only after an earlier one passes (a null or index check, a costly call, a call with side effects), keep them in one group or make the later group a method, which `&&`/`||` still calls only when needed:
+
+```csharp
+return InUse && _client.IsInitialized && IsCloudEnabled();
+
+private static bool IsCloudEnabled()
+{
+    return SteamRemoteStorage.IsCloudEnabledForAccount() && SteamRemoteStorage.IsCloudEnabledForApp();
+}
+```
+
 ## Unity usage
 
 | rule | meaning |

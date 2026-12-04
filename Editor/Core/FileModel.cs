@@ -130,7 +130,12 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         public bool IsNameFixed
         {
-            get { return IsConstructor || IsExplicit || Modifiers.Contains("override") || Modifiers.Contains("extern"); }
+            get { return IsConstructor || IsExplicit || IsOverrideOrExtern; }
+        }
+
+        private bool IsOverrideOrExtern
+        {
+            get { return Modifiers.Contains("override") || Modifiers.Contains("extern"); }
         }
     }
 

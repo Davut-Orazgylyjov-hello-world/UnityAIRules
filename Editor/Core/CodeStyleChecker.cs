@@ -43,6 +43,7 @@ namespace DayZeroStudio.UnityAIRules.Core
             new CommentChecker(source, violations).Check();
             new LoopChecker(source, violations).Check();
             new NegationChecker(source, violations).Check();
+            new ConditionChecker(source, violations).Check();
             violations.Sort(CompareByLine);
             return violations;
         }

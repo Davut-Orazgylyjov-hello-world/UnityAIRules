@@ -460,7 +460,9 @@ namespace DayZeroStudio.UnityAIRules.Core
                 above--;
             }
 
-            if (above < 0 || _source.IsBlank(above) || _source.IsDirective(above) || _reportedGaps.Contains(above))
+            bool isSeparatedAbove = above < 0 || _source.IsBlank(above) || _source.IsDirective(above);
+
+            if (isSeparatedAbove || _reportedGaps.Contains(above))
                 return;
 
             string previous = _source.Clean[above].Trim();
@@ -477,7 +479,9 @@ namespace DayZeroStudio.UnityAIRules.Core
         {
             int below = endLine + 1;
 
-            if (below >= _source.Lines.Length || _source.IsBlank(below) || _source.IsDirective(below) || _reportedGaps.Contains(endLine))
+            bool isSeparatedBelow = below >= _source.Lines.Length || _source.IsBlank(below) || _source.IsDirective(below);
+
+            if (isSeparatedBelow || _reportedGaps.Contains(endLine))
                 return;
 
             if (_source.Clean[below].TrimStart().StartsWith("}", StringComparison.Ordinal))

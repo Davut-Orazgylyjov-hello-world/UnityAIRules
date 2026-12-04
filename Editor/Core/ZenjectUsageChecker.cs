@@ -122,7 +122,7 @@ namespace DayZeroStudio.UnityAIRules.Core
                 if (c == '[')
                     i = HeaderParser.MatchClose(_text, i);
 
-                if (i < 0 || c == ';' || c == '{' || c == '=')
+                if (i < 0 || ";{=".IndexOf(c) >= 0)
                     return -1;
 
                 if (c == '(')

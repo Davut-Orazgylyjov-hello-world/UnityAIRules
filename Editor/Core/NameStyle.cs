@@ -146,7 +146,7 @@ namespace DayZeroStudio.UnityAIRules.Core
         {
             string trimmed = name.TrimStart('@');
 
-            if (trimmed.Length > 2 && trimmed[1] == '_' && (trimmed[0] == 'm' || trimmed[0] == 's' || trimmed[0] == 'k'))
+            if (trimmed.Length > 2 && trimmed[1] == '_' && "msk".IndexOf(trimmed[0]) >= 0)
             {
                 trimmed = trimmed.Substring(2);
             }

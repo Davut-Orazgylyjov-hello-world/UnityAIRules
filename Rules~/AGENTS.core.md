@@ -49,6 +49,7 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 - No comments: `//`, `/* */`, `///` and commented-out code are errors. The code explains itself through names; a part that needs explaining becomes a method or variable whose name says it.
 - No loop inside a loop: `for`, `foreach`, `while`, `do` and `.ForEach(...)`, a lambda inside a loop included. If the inner loop searches, build a `Dictionary`, `HashSet` or `ToLookup` before the outer loop; otherwise extract the inner loop into a method or a local function. A 2D grid: a method per row or one loop over a flat index.
 - Negation is written `x == false`, never `!x`. Unity objects: `obj == null`. Type checks: `is not`.
+- At most 3 checks in one condition: every part joined by `&&` or `||` counts, parentheses included. This holds for `if`, `while`, the ternary operator, `return`, a `bool` variable and a lambda. With more, give the groups names: `bool` variables or methods with at most 3 checks each. A check that guards a later one (`x != null && x.Count > 0`, an index check, a costly call) stays in the same group, or the later group becomes a method, so it still runs only when needed.
 
 ## C# design
 - Every type is in a namespace: PascalCase, dot-separated by feature (`Game.UI`, `Game.AI`). Import namespaces with `using` at the top of the file; do not repeat the prefix in code (`StringComparison.Ordinal`, not `System.StringComparison.Ordinal`).

@@ -211,11 +211,16 @@ namespace DayZeroStudio.UnityAIRules.Core
             return IsArrowAt(position) ? position : -1;
         }
 
+        private bool IsConstraintText(int position)
+        {
+            return _text[position] != '{' && _text[position] != ';' && IsArrowAt(position) == false;
+        }
+
         private int FindConstraintsEnd(int offset)
         {
             int position = offset;
 
-            while (position < _text.Length && _text[position] != '{' && _text[position] != ';' && IsArrowAt(position) == false)
+            while (position < _text.Length && IsConstraintText(position))
             {
                 position++;
             }
