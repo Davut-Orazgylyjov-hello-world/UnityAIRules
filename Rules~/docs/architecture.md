@@ -30,6 +30,8 @@ Applies to projects that use Zenject/Extenject.
 - A save is never reset because its version differs: an older file is migrated, a newer one (written by a newer build, for example a beta branch sharing the cloud save) is loaded as far as the current code understands it.
 - Before a file is overwritten, keep a copy of anything that cannot be read or comes from a newer version next to it (`progress.json.v2-<time>.bak`).
 - A file that exists but cannot be read from disk is left untouched for the whole session: the game keeps running, but does not write over it.
+- Classes saved to JSON name their fields like any other class (N013, N014). The keys inside the file belong to the file format and stay as released. `JsonUtility` writes field names as keys, so keep one class that translates the names on read and write, for example a key map built from the save class: the key is the field name with the first letter upper-cased, and an attribute such as `[JsonKey("_levels")]` names an exception. All reads and writes go through it.
+- An older build can still receive the file, for example through a cloud save shared by a beta branch and the default branch. It reads only the keys it knows, so renaming a key is a format change: raise `Version` and add a migration step.
 
 ## When to derive from MonoBehaviour
 Derive only when one of these is true:

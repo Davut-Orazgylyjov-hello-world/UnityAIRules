@@ -60,6 +60,7 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 - `GetComponent<T>()` on the same object requires `[RequireComponent(typeof(T))]`.
 - Inspector and ScriptableObject numbers that can break the game get `[Range(min, max)]`.
 - Saves: every save file has a `Version`, and a dedicated migration class converts each older version step by step. A save is never reset or overwritten because of a version mismatch or a read error: keep a copy of an unreadable or newer file before writing, and leave a file that cannot be read untouched.
+- Classes saved to JSON (saves, translation files) name their fields like any other class. The keys in released files stay as they are: when the serializer writes field names as keys (`JsonUtility`), one key-map class translates the names on read and write. Changing a key changes the file format and goes through the migration class.
 {{ZENJECT_RULE}}
 
 ## Project structure

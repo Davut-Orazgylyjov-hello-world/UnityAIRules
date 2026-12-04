@@ -293,7 +293,7 @@ Wrong: `if (!isReady)`, `if (!target)`, `if (!(collider is BoxCollider box))`. F
 | rule | meaning |
 |---|---|
 | U001 | `GetComponent<T>()` on the same object needs `[RequireComponent(typeof(T))]` on the class |
-| U002 | Inspector or ScriptableObject number without `[Range]`/`[Min]`: add limits when a wrong value can break the game |
+| U002 | Number shown in the Inspector without `[Range]`/`[Min]`: a field of a `MonoBehaviour` or `ScriptableObject`, or of a `[Serializable]` type they show. Add limits when a wrong value can break the game. `[Serializable]` classes that only go to JSON are not checked |
 | U003 | class derives from `MonoBehaviour` without using Unity callbacks, coroutines or serialized fields; marker components and components found with `GetComponent`, `TryGetComponent`, `AddComponent`, `RequireComponent` or an Inspector reference anywhere in the project are skipped |
 | U004 | `DontDestroyOnLoad` outside Bootstrap: game-lifetime objects are created in Bootstrap |
 

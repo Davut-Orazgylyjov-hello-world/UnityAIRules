@@ -44,9 +44,17 @@ namespace DayZeroStudio.UnityAIRules.Core
             }
         }
 
-        private static bool IsSerializableHost(TypeModel type)
+        private bool IsShownInInspector(TypeModel type)
         {
-            return type.HasBase("MonoBehaviour") || type.HasBase("ScriptableObject") || type.HasAttribute("Serializable");
+            if (type.HasBase("MonoBehaviour") || type.HasBase("ScriptableObject"))
+                return true;
+
+            return type.HasAttribute("Serializable") && _index.IsDataOnly(type.Name) == false;
+        }
+
+        private static bool IsUnlimitedNumber(FieldModel field)
+        {
+            return field.IsInspectorVisible && NumericTypes.Contains(field.TypeName) && HasRangeAttribute(field) == false;
         }
 
         private static bool IsMarker(string body)
@@ -61,8 +69,7 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         private void CheckType(TypeModel type, string body)
         {
-            if (IsSerializableHost(type))
-                CheckRanges(type);
+            CheckRanges(type);
 
             if (body.Contains("DontDestroyOnLoad"))
                 CheckPersistence(type, body);
@@ -76,13 +83,13 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         private void CheckRanges(TypeModel type)
         {
-            foreach (FieldModel field in type.Fields)
+            List<FieldModel> unlimited = type.Fields.FindAll(IsUnlimitedNumber);
+
+            if (unlimited.Count == 0 || IsShownInInspector(type) == false)
+                return;
+
+            foreach (FieldModel field in unlimited)
             {
-                bool isCandidate = field.IsInspectorVisible && NumericTypes.Contains(field.TypeName) && HasRangeAttribute(field) == false;
-
-                if (isCandidate == false)
-                    continue;
-
                 AddWarning(field.Line, "U002", "inspector number '" + field.Name + "' has no [Range]/[Min]: add one if a wrong value can break the game");
             }
         }
