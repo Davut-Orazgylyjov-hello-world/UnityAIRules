@@ -37,6 +37,7 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 | `[SerializeField] private` field | {{SERIALIZED_STYLE}} | `[SerializeField] private float {{SERIALIZED_EXAMPLE}}` |
 
 - Classes are nouns, methods are verbs. `bool` methods read as a question: `IsGameOver()`, `HasStartedTurn()`.
+- A name is a promise: a type or method does exactly what its name says and nothing else. No hidden side effects: a `Get`/`Is`/`Has`/`Can` member never changes state, `ShowPanel()` does not also save the game. Extra work gets its own method, and the caller calls it.
 - Renaming a serialized field: add `[FormerlySerializedAs("oldName")]`. Do not rename methods bound by name (UnityEvent, `Invoke`, `SendMessage`, Animation Events) without updating the bindings.
 
 ## C# formatting
@@ -45,6 +46,7 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 - The body of `if/else/for/foreach/while/do/using/lock` starts on a new line, with or without braces. `if (isReady == false) return;` on one line is an error.
 - In an `if/else` chain either all branches use braces or none does.
 - No nested `if`s: use guard clauses with early `return`/`continue`.
+- No comments: `//`, `/* */`, `///` and commented-out code are errors. The code explains itself through names; a part that needs explaining becomes a method or variable whose name says it.
 
 ## C# design
 - Every type is in a namespace: PascalCase, dot-separated by feature (`Game.UI`, `Game.AI`). Import namespaces with `using` at the top of the file; do not repeat the prefix in code (`StringComparison.Ordinal`, not `System.StringComparison.Ordinal`).

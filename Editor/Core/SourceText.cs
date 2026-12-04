@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace DayZeroStudio.UnityAIRules.Core
 {
@@ -8,7 +9,7 @@ namespace DayZeroStudio.UnityAIRules.Core
         private readonly bool[] _insideLiteral;
         private readonly bool[] _directive;
 
-        private SourceText(string path, string[] lines, string cleanText, bool[] commentOnly, bool[] insideLiteral, bool[] directive)
+        private SourceText(string path, string[] lines, string cleanText, bool[] commentOnly, bool[] insideLiteral, bool[] directive, IReadOnlyList<int> commentStarts)
         {
             Path = path;
             Lines = lines;
@@ -18,6 +19,7 @@ namespace DayZeroStudio.UnityAIRules.Core
             _commentOnly = commentOnly;
             _insideLiteral = insideLiteral;
             _directive = directive;
+            CommentStarts = commentStarts;
         }
 
         public string Path { get; }
@@ -29,6 +31,8 @@ namespace DayZeroStudio.UnityAIRules.Core
         public string CleanText { get; }
 
         public int[] LineStarts { get; }
+
+        public IReadOnlyList<int> CommentStarts { get; }
 
         public static SourceText Parse(string path, string text)
         {
@@ -61,7 +65,7 @@ namespace DayZeroStudio.UnityAIRules.Core
                 offset += length + 1;
             }
 
-            return new SourceText(path, lines, new string(clean), commentOnly, stripper.InsideLiteral, directive);
+            return new SourceText(path, lines, new string(clean), commentOnly, stripper.InsideLiteral, directive, stripper.CommentStarts);
         }
 
         public bool IsBlank(int line)

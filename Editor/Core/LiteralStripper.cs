@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace DayZeroStudio.UnityAIRules.Core
 {
@@ -35,6 +36,8 @@ namespace DayZeroStudio.UnityAIRules.Core
         public bool[] HasComment { get; }
 
         public bool[] InsideLiteral { get; }
+
+        public List<int> CommentStarts { get; } = new List<int>();
 
         public void Run()
         {
@@ -126,6 +129,7 @@ namespace DayZeroStudio.UnityAIRules.Core
         {
             _state = state;
             HasComment[_line] = true;
+            CommentStarts.Add(_line);
             Erase(2);
         }
 
