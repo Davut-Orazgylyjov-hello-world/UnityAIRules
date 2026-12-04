@@ -18,9 +18,15 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         public static List<Violation> CheckText(string path, string text, RulesConfig config)
         {
+            return CheckText(path, text, config, ProjectIndex.Empty);
+        }
+
+        public static List<Violation> CheckText(string path, string text, RulesConfig config, ProjectIndex index)
+        {
             Guard.RequireNotNull(path, nameof(path));
             Guard.RequireNotNull(text, nameof(text));
             Guard.RequireNotNull(config, nameof(config));
+            Guard.RequireNotNull(index, nameof(index));
 
             List<Violation> violations = new List<Violation>();
 
@@ -32,26 +38,34 @@ namespace DayZeroStudio.UnityAIRules.Core
             new NamingChecker(path, config, violations).Check(model);
             new LayoutChecker(source, violations).Check(model);
             new ControlFlowChecker(source, config, violations).Check();
-            new UnityUsageChecker(source, violations).Check(model);
-            new ZenjectUsageChecker(source, violations).Check();
+            new UnityUsageChecker(source, index, violations).Check(model);
+            new ZenjectUsageChecker(source, index, violations).Check(model);
             new CommentChecker(source, violations).Check();
+            new LoopChecker(source, violations).Check();
+            new NegationChecker(source, violations).Check();
             violations.Sort(CompareByLine);
             return violations;
         }
 
         public static List<Violation> CheckFile(string projectRoot, string relativePath, RulesConfig config)
         {
+            return CheckFile(projectRoot, relativePath, config, ProjectIndex.Empty);
+        }
+
+        public static List<Violation> CheckFile(string projectRoot, string relativePath, RulesConfig config, ProjectIndex index)
+        {
             Guard.RequireNotNull(projectRoot, nameof(projectRoot));
             Guard.RequireNotNull(relativePath, nameof(relativePath));
             Guard.RequireNotNull(config, nameof(config));
+            Guard.RequireNotNull(index, nameof(index));
 
             string absolutePath = Path.Combine(projectRoot, relativePath);
             bool isValid = TryDecode(File.ReadAllBytes(absolutePath), out string text);
 
             if (isValid)
-                return CheckText(relativePath, text, config);
+                return CheckText(relativePath, text, config, index);
 
-            List<Violation> violations = CheckText(relativePath, File.ReadAllText(absolutePath), config);
+            List<Violation> violations = CheckText(relativePath, File.ReadAllText(absolutePath), config, index);
             violations.Insert(0, new Violation(relativePath, 1, EncodingRule, Severity.Warning, EncodingMessage));
             return violations;
         }

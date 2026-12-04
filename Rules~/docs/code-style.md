@@ -217,13 +217,84 @@ private bool IsVisibleTarget(Enemy enemy)
 }
 ```
 
+F009. No loop inside a loop: `for`, `foreach`, `while`, `do` and `.ForEach(...)`, including a loop in a lambda that sits inside a loop. Every level of nesting multiplies what the reader has to keep in mind. A local function counts as a separate method.
+
+Wrong:
+
+```csharp
+foreach (Squad squad in _squads)
+{
+    foreach (Warrior warrior in squad.Warriors)
+    {
+        warrior.Heal(amount);
+    }
+}
+```
+
+Right: the inner loop gets a name.
+
+```csharp
+foreach (Squad squad in _squads)
+{
+    HealWarriors(squad, amount);
+}
+
+private void HealWarriors(Squad squad, int amount)
+{
+    foreach (Warrior warrior in squad.Warriors)
+    {
+        warrior.Heal(amount);
+    }
+}
+```
+
+When the inner loop looks for a match, build an index once instead. That also turns N×M passes into N+M:
+
+```csharp
+Dictionary<int, Item> itemsById = _items.ToDictionary(item => item.Id);
+
+foreach (Order order in _orders)
+{
+    if (itemsById.TryGetValue(order.ItemId, out Item item))
+        order.Attach(item);
+}
+```
+
+A 2D grid: a method per row, or one loop over a flat index:
+
+```csharp
+for (int index = 0; index < width * height; index++)
+{
+    Paint(index % width, index / width);
+}
+```
+
+In `Update`, `FixedUpdate` and other per-frame code do not replace loops with LINQ chains: they allocate. Extract a method instead.
+
+F010 (warning). A search with a predicate inside a loop (`Any`, `First`, `Where`, `Count`, `Find`... with a lambda) scans the whole collection on every pass. If it looks up matching items, build a `Dictionary`, `HashSet` or `ToLookup` before the loop.
+
+F011. Negation is written as a comparison, never with `!`:
+
+```csharp
+if (isReady == false)
+    return;
+
+if (target == null)
+    return;
+
+if (collider is not BoxCollider box)
+    return;
+```
+
+Wrong: `if (!isReady)`, `if (!target)`, `if (!(collider is BoxCollider box))`. For a Unity object use `== null`, for a type check `is not`.
+
 ## Unity usage
 
 | rule | meaning |
 |---|---|
 | U001 | `GetComponent<T>()` on the same object needs `[RequireComponent(typeof(T))]` on the class |
 | U002 | Inspector or ScriptableObject number without `[Range]`/`[Min]`: add limits when a wrong value can break the game |
-| U003 | class derives from `MonoBehaviour` without using Unity callbacks, coroutines or serialized fields |
+| U003 | class derives from `MonoBehaviour` without using Unity callbacks, coroutines or serialized fields; marker components and components found with `GetComponent`, `TryGetComponent`, `AddComponent`, `RequireComponent` or an Inspector reference anywhere in the project are skipped |
 | U004 | `DontDestroyOnLoad` outside Bootstrap: game-lifetime objects are created in Bootstrap |
 
 ```csharp
@@ -248,5 +319,6 @@ public class Character : MonoBehaviour
 | rule | meaning |
 |---|---|
 | Z001 | `[InjectOptional]` or `[Inject(Optional = true)]`: forbidden, a missing binding must fail at injection instead of leaving `null` |
+| Z002 | a default value on a parameter of an `[Inject]` method (error) or on an interface parameter of a constructor in a Zenject project (warning): Zenject treats it as optional |
 
 How to fix it: `architecture.md`, section Zenject.

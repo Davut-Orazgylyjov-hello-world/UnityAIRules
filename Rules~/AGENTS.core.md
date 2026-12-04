@@ -47,6 +47,8 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 - In an `if/else` chain either all branches use braces or none does.
 - No nested `if`s: use guard clauses with early `return`/`continue`.
 - No comments: `//`, `/* */`, `///` and commented-out code are errors. The code explains itself through names; a part that needs explaining becomes a method or variable whose name says it.
+- No loop inside a loop: `for`, `foreach`, `while`, `do` and `.ForEach(...)`, a lambda inside a loop included. If the inner loop searches, build a `Dictionary`, `HashSet` or `ToLookup` before the outer loop; otherwise extract the inner loop into a method or a local function. A 2D grid: a method per row or one loop over a flat index.
+- Negation is written `x == false`, never `!x`. Unity objects: `obj == null`. Type checks: `is not`.
 
 ## C# design
 - Every type is in a namespace: PascalCase, dot-separated by feature (`Game.UI`, `Game.AI`). Import namespaces with `using` at the top of the file; do not repeat the prefix in code (`StringComparison.Ordinal`, not `System.StringComparison.Ordinal`).
@@ -57,6 +59,7 @@ Unity open: MCP for Unity tool `ai_rules` (or `execute_custom_tool` with `tool_n
 - No pattern without a need (no factory for a single type).
 - `GetComponent<T>()` on the same object requires `[RequireComponent(typeof(T))]`.
 - Inspector and ScriptableObject numbers that can break the game get `[Range(min, max)]`.
+- Saves: every save file has a `Version`, and a dedicated migration class converts each older version step by step. A save is never reset or overwritten because of a version mismatch or a read error: keep a copy of an unreadable or newer file before writing, and leave a file that cannot be read untouched.
 {{ZENJECT_RULE}}
 
 ## Project structure

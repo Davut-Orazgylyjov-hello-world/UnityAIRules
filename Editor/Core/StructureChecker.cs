@@ -121,11 +121,14 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         private static void AddStrayScripts(string projectRoot, string directory, RulesConfig config, List<string> problems)
         {
+            string scriptsRoot = config.ScriptsRoot + "/";
+
             foreach (string file in Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories))
             {
                 string relative = ProjectFiles.ConvertToRelative(projectRoot, file);
+                bool isAllowed = relative.StartsWith(scriptsRoot, StringComparison.OrdinalIgnoreCase) || relative.Contains("/Editor/") || config.IsExcluded(relative);
 
-                if (relative.Contains("/Editor/"))
+                if (isAllowed)
                     continue;
 
                 problems.Add("W S003 " + relative + " is a script outside " + config.ScriptsRoot + "/");

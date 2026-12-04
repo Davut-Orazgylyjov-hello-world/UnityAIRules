@@ -170,6 +170,7 @@ namespace DayZeroStudio.UnityAIRules.Core
                 return new CommandResult(0, "OK (no C# files to check)");
 
             List<Violation> violations = new List<Violation>();
+            ProjectIndex index = ProjectIndex.Build(projectRoot, config);
             int fixedCount = 0;
 
             foreach (string script in scripts)
@@ -177,7 +178,7 @@ namespace DayZeroStudio.UnityAIRules.Core
                 if (isFixing)
                     fixedCount += CodeStyleChecker.FixFile(projectRoot, script, config);
 
-                violations.AddRange(CodeStyleChecker.CheckFile(projectRoot, script, config));
+                violations.AddRange(CodeStyleChecker.CheckFile(projectRoot, script, config, index));
             }
 
             int maxLines = options.MaxLines >= 0 ? options.MaxLines : config.MaxReportLines;

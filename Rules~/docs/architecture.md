@@ -21,6 +21,15 @@ Applies to projects that use Zenject/Extenject.
 - Every dependency is required: `[Inject] private IAnalytics _analytics;` or a plain constructor parameter. A missing binding then fails at injection and names the type.
 - Removing the attribute from existing code: check that the type is bound in every context (project, scene, sub-container) where the class is created, and add the missing binding to the installer.
 - Do not swap it for another silent fallback such as `TryResolve` or `HasBinding` checks.
+- A scene that has no real implementation of a dependency gets an explicit null object bound in its installer: `Container.Bind<ICameraShake>().To<NoCameraShake>().AsSingle();`. The null object does nothing on purpose and its name says so.
+- A parameter with a default value in an `[Inject]` method, or in a constructor that Zenject calls, is optional injection too (Z002): `public void Construct(IAudio audio = null)`. Remove the default.
+- Do not remove null checks on injected fields in bulk. An `[Inject]` method can run before other fields of the class are set, and one exception there stops the injection of the whole scene. Remove a check only after reading every path that reaches it.
+
+## Saves
+- Every save file has a `Version` field. Format changes go through a dedicated migration class that converts each older version step by step to the current one.
+- A save is never reset because its version differs: an older file is migrated, a newer one (written by a newer build, for example a beta branch sharing the cloud save) is loaded as far as the current code understands it.
+- Before a file is overwritten, keep a copy of anything that cannot be read or comes from a newer version next to it (`progress.json.v2-<time>.bak`).
+- A file that exists but cannot be read from disk is left untouched for the whole session: the game keeps running, but does not write over it.
 
 ## When to derive from MonoBehaviour
 Derive only when one of these is true:

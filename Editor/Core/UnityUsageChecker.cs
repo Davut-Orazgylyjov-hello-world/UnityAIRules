@@ -23,11 +23,13 @@ namespace DayZeroStudio.UnityAIRules.Core
         };
 
         private readonly SourceText _source;
+        private readonly ProjectIndex _index;
         private readonly List<Violation> _violations;
 
-        public UnityUsageChecker(SourceText source, List<Violation> violations)
+        public UnityUsageChecker(SourceText source, ProjectIndex index, List<Violation> violations)
         {
             _source = source;
+            _index = index;
             _violations = violations;
         }
 
@@ -45,6 +47,11 @@ namespace DayZeroStudio.UnityAIRules.Core
         private static bool IsSerializableHost(TypeModel type)
         {
             return type.HasBase("MonoBehaviour") || type.HasBase("ScriptableObject") || type.HasAttribute("Serializable");
+        }
+
+        private static bool IsMarker(string body)
+        {
+            return body.Trim('{', '}', ' ', '\t', '\r', '\n').Length == 0;
         }
 
         private static bool HasRangeAttribute(FieldModel field)
@@ -121,6 +128,9 @@ namespace DayZeroStudio.UnityAIRules.Core
             bool hasPublicState = type.Fields.Exists(field => field.IsInspectorVisible);
 
             if (isBase || hasPublicState || UnityUsageRegex.IsMatch(body))
+                return;
+
+            if (IsMarker(body) || _index.IsComponentInUse(type.Name))
                 return;
 
             AddWarning(type.Line, "U003", "'" + type.Name + "' derives from MonoBehaviour but uses no Unity callbacks, coroutines or serialized fields: prefer a plain C# class");

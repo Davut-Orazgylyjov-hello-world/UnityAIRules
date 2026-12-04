@@ -19,7 +19,7 @@ namespace DayZeroStudio.UnityAIRules.Editor
         private const string AgentsFile = RulesReader.AgentsFile;
         private const string PointerBlock = "Follow the project rules in AGENTS.md strictly.\n@AGENTS.md";
         private const string ZenjectAttributeType = "Zenject.InjectOptionalAttribute";
-        private const string ZenjectRule = "- Zenject: `[InjectOptional]` and `[Inject(Optional = true)]` are forbidden. They hide a missing binding, so a system silently stops working. Make every dependency required and add the missing binding.";
+        private const string ZenjectRule = "- Zenject: `[InjectOptional]` and `[Inject(Optional = true)]` are forbidden. They hide a missing binding, so a system silently stops working. Make every dependency required and add the missing binding; a scene without a real implementation gets an explicit null object bound in its installer. A default value on an injected parameter is optional injection too.";
 
         static RulesInstaller()
         {

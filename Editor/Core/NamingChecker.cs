@@ -4,6 +4,11 @@ namespace DayZeroStudio.UnityAIRules.Core
 {
     internal sealed class NamingChecker
     {
+        private static readonly HashSet<string> ExternalContractNames = new HashSet<string>
+        {
+            "callbackOrder",
+        };
+
         private readonly string _path;
         private readonly RulesConfig _config;
         private readonly List<Violation> _violations;
@@ -122,7 +127,9 @@ namespace DayZeroStudio.UnityAIRules.Core
 
         private void CheckProperty(PropertyModel property)
         {
-            if (property.IsExplicit || property.Modifiers.Contains("override") || NameStyle.IsPascal(property.Name))
+            bool isFixedName = property.IsExplicit || property.Modifiers.Contains("override") || ExternalContractNames.Contains(property.Name);
+
+            if (isFixedName || NameStyle.IsPascal(property.Name))
                 return;
 
             AddError(property.Line, "N005", "property '" + property.Name + "' must be PascalCase -> '" + NameStyle.ConvertToPascal(property.Name) + "'");
